@@ -40,9 +40,16 @@ func getActiveService() -> String? {
     return r.isEmpty ? nil : r
 }
 
+func proxyEnabledFlag(_ cmd: String, service: String) -> Bool {
+    shell("\(cmd) \(service.sq) 2>/dev/null | awk '/^Enabled:/{print $2}'") == "Yes"
+}
+
+/// Совпадает с proxy_toggle.sh: включён, если активен HTTP, HTTPS (Secure) или SOCKS.
 func isProxyEnabled() -> Bool {
     guard let svc = getActiveService() else { return false }
-    return shell("networksetup -getwebproxy \(svc.sq) 2>/dev/null | awk '/^Enabled:/{print $2}'") == "Yes"
+    return proxyEnabledFlag("networksetup -getwebproxy", service: svc)
+        || proxyEnabledFlag("networksetup -getsecurewebproxy", service: svc)
+        || proxyEnabledFlag("networksetup -getsocksfirewallproxy", service: svc)
 }
 
 func proxyOn() {

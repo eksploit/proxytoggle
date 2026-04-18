@@ -9,7 +9,7 @@
 PROXY_HOST="127.0.0.1"
 PROXY_PORT="8080"
 SOCKS_HOST="127.0.0.1"
-SOCKS_PORT="8080"
+SOCKS_PORT="1080"
 # ------------------------------------------------------------
 
 # Определяем первый активный сетевой сервис (Wi-Fi или Ethernet)
@@ -44,12 +44,14 @@ fi
 
 # ---- Статус ------------------------------------------------
 proxy_status() {
-    local http socks
+    local http https socks
     http=$(networksetup -getwebproxy "$SERVICE" 2>/dev/null | awk '/^Enabled:/{print $2}')
+    https=$(networksetup -getsecurewebproxy "$SERVICE" 2>/dev/null | awk '/^Enabled:/{print $2}')
     socks=$(networksetup -getsocksfirewallproxy "$SERVICE" 2>/dev/null | awk '/^Enabled:/{print $2}')
-    echo "Service : $SERVICE"
-    echo "HTTP    : $http"
-    echo "SOCKS5  : $socks"
+    echo "Service      : $SERVICE"
+    echo "HTTP         : $http"
+    echo "HTTPS (Secure): $https"
+    echo "SOCKS5       : $socks"
 }
 
 # ---- Включить ----------------------------------------------
@@ -72,10 +74,16 @@ proxy_off() {
 }
 
 # ---- Переключить -------------------------------------------
+proxy_any_on() {
+    local http https socks
+    http=$(networksetup -getwebproxy "$SERVICE" 2>/dev/null | awk '/^Enabled:/{print $2}')
+    https=$(networksetup -getsecurewebproxy "$SERVICE" 2>/dev/null | awk '/^Enabled:/{print $2}')
+    socks=$(networksetup -getsocksfirewallproxy "$SERVICE" 2>/dev/null | awk '/^Enabled:/{print $2}')
+    [[ "$http" == "Yes" || "$https" == "Yes" || "$socks" == "Yes" ]]
+}
+
 proxy_toggle() {
-    local state
-    state=$(networksetup -getwebproxy "$SERVICE" 2>/dev/null | awk '/^Enabled:/{print $2}')
-    if [[ "$state" == "Yes" ]]; then
+    if proxy_any_on; then
         proxy_off
     else
         proxy_on
