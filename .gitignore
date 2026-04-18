@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor / temp
+*.swp
+*~
+*.log
+
+# Swift / Xcode
+.build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+*.dSYM/
+
+# Локальные сборки (если будешь собирать не в /Applications)
+ProxyToggle.app/
