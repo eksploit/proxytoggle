@@ -17,3 +17,6 @@ DerivedData/
 
 # Локальные сборки (если будешь собирать не в /Applications)
 ProxyToggle.app/
+
+# Личные заметки по git (не коммитить)
+git-push.local.md
